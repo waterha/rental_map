@@ -34,6 +34,8 @@ export default function App() {
   const [region, setRegion] = useState(national)
   const [merge, setMerge] = useState<DistrictMerge | null>(null)
   const [ready, setReady] = useState(false)
+  const [coverage, setCoverage] = useState<{ listings: number; districts: number } | null>(null)
+  const [coverageFailed, setCoverageFailed] = useState(false)
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
   const isDistrict = region.level === 'district'
@@ -56,6 +58,14 @@ export default function App() {
     return () => abort.abort()
   }, [reload])
   useEffect(() => { if (collection) void refreshRegions().catch(() => {}) }, [collection, refreshRegions])
+  useEffect(() => {
+    const abort = new AbortController()
+    setCoverageFailed(false)
+    api<{ listings: number; districts: number }>('/api/coverage', { signal: abort.signal })
+      .then(data => { if (!abort.signal.aborted) setCoverage(data) })
+      .catch(() => { if (!abort.signal.aborted) setCoverageFailed(true) })
+    return () => abort.abort()
+  }, [])
   useEffect(() => {
     const popstate = () => {
       setRegion(regions.find(item => item.code === currentCode()) || national)
@@ -132,6 +142,7 @@ export default function App() {
   return <main className="atlas-fullscreen" aria-label="租房版图">
     <AccountPanel onUserChange={setUser} loginRequest={loginRequest} onLoginCancel={cancelPublication} />
     {ready && <RegionSearch regions={regions} current={`${region.code}:${merge?.phase || ''}`} onNavigate={navigate} />}
+    {ready && region.code === national.code && !merge && !publishing && <div className="coverage-badge" role="status">{coverageFailed ? <span className="coverage-note">房源数量暂不可用</span> : coverage ? <><strong>{coverage.listings.toLocaleString('zh-CN')}</strong><span>套在租房源已收录</span><i>{coverage.districts > 0 ? `覆盖 ${coverage.districts} 个区县` : '点击省份开始探索'}</i></> : <span className="coverage-loading"><LoaderCircle size={13} className="spin" />正在统计房源</span>}</div>}
     <button className="publish-trigger" aria-label="发布房源" title="发布房源" aria-pressed={publishing} onClick={() => { if (merge) navigate(primaryDistrict || merge.city); setWantsPublish(true); if (user) setPublishing(true); if (!user) setLoginRequest(value => value + 1) }}><Plus size={21} /></button>
     {ready && !publishing && (merge || parentCity && districtFeature) && <DistrictMergeControl merge={merge} available={availableDistricts} onStart={startMerge} onToggle={toggleDistrict} onConfirm={confirmMerge} onEdit={editMerge} onExit={exitMerge} />}
     {publishing && !isDistrict && <div className="publication-guide" role="status"><span>请选择房源所在的省、市、区县，再在街道地图上点选位置。</span><button onClick={cancelPublication} aria-label="取消发布"><X size={16} /></button></div>}

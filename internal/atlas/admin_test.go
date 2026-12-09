@@ -149,6 +149,41 @@ func TestAdminOverviewAndPagination(t *testing.T) {
 	}
 }
 
+func TestCoverageCountsListingsAndDistricts(t *testing.T) {
+	f := newManagementFixture(t)
+	var coverage struct{ Listings, Districts int }
+	w := f.request("GET", "/api/coverage", "", nil, "", "")
+	if w.Code != 200 {
+		t.Fatalf("coverage anonymous %d %s", w.Code, w.Body)
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &coverage); err != nil {
+		t.Fatal(err)
+	}
+	if coverage.Listings != 1 || coverage.Districts != 1 {
+		t.Fatalf("coverage %+v", coverage)
+	}
+	if strings.Contains(w.Body.String(), "title") || strings.Contains(w.Body.String(), "contact") {
+		t.Fatal("coverage must not leak listing fields")
+	}
+	second := f.listing
+	second.ID, second.DistrictCode, second.Contact, second.Title = "coverage-second", "330110", "second-contact", "余杭区另一套房源"
+	if err := f.server.Store.Insert(context.Background(), second); err != nil {
+		t.Fatal(err)
+	}
+	w = f.request("GET", "/api/coverage", "", nil, "", "")
+	if err := json.Unmarshal(w.Body.Bytes(), &coverage); err != nil {
+		t.Fatal(err)
+	}
+	if coverage.Listings != 2 || coverage.Districts != 2 {
+		t.Fatalf("coverage after insert %+v", coverage)
+	}
+	for _, path := range []string{"/api/coverage?region=330000", "/api/coverage?ids=managed-home"} {
+		if w := f.request("GET", path, "", nil, "", ""); w.Code != 200 {
+			t.Fatalf("unsupported query must be ignored %s: %d", path, w.Code)
+		}
+	}
+}
+
 func TestAdminRevokeSessions(t *testing.T) {
 	f := newManagementFixture(t)
 	path := "/api/admin/accounts/publisher/revoke-sessions"

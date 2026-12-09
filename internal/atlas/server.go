@@ -53,6 +53,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/regions", func(w http.ResponseWriter, r *http.Request) {
 		send(w, 200, s.Maps.List(strings.TrimSpace(r.URL.Query().Get("q"))))
 	})
+	// A single aggregate keeps the national level aware of coverage without
+	// loading listings there, which the map interaction deliberately avoids.
+	mux.HandleFunc("GET /api/coverage", s.coverage)
 	mux.HandleFunc("GET /api/maps/{code}", s.mapData)
 	mux.HandleFunc("GET /api/metro/{code}", s.metro)
 	mux.HandleFunc("GET /api/listings", s.listings)
@@ -103,6 +106,17 @@ func (s *Server) Handler() http.Handler {
 		}()
 		mux.ServeHTTP(w, r)
 	}))
+}
+
+// coverage reports how many listings exist and how widely they are spread. It
+// runs two aggregate queries and never returns individual records.
+func (s *Server) coverage(w http.ResponseWriter, r *http.Request) {
+	var total, districts int
+	if err := s.Store.DB.QueryRowContext(r.Context(), "SELECT COUNT(*),COUNT(DISTINCT district_code) FROM listings").Scan(&total, &districts); err != nil {
+		fail(w, 503, "房源统计暂不可用")
+		return
+	}
+	send(w, 200, map[string]int{"listings": total, "districts": districts})
 }
 
 func (s *Server) mapData(w http.ResponseWriter, r *http.Request) {
