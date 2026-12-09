@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module'
 import { readFile, mkdir, writeFile, readdir, access } from 'node:fs/promises'
 import { createServer } from 'node:http'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -24,6 +24,11 @@ if (!ffmpeg) {
 if (!ffmpeg) {
   const dir = path.join(root, '.local/video-python/imageio_ffmpeg/binaries')
   if (await exists(dir)) ffmpeg = (await readdir(dir)).filter(name => /^ffmpeg.*\.exe$/.test(name)).map(name => path.join(dir, name))[0]
+}
+if (!ffmpeg) {
+  const result = spawnSync('python',['-c','import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())'],{encoding:'utf8',windowsHide:true})
+  const candidate = result.status === 0 ? result.stdout.trim() : ''
+  if (candidate && await exists(candidate)) ffmpeg = candidate
 }
 ffmpeg ||= 'ffmpeg'
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' }
@@ -53,6 +58,16 @@ try {
   const { duration, playbackRate } = await page.evaluate(()=>({duration:window.PROMO_DURATION,playbackRate:window.PROMO_PLAYBACK_RATE}))
   const frames = Math.round(duration * fps)
   if(errors.length) throw new Error(errors.join('\n'))
+  const layout = await page.evaluate(({frames,fps})=>{
+    for(let frame=0;frame<=frames;frame++){
+      window.renderAt(frame/fps)
+      const issues=window.validateLayout()
+      if(issues.length)return {checkedFrames:frame+1,atSeconds:frame/fps,issues}
+    }
+    return {checkedFrames:frames+1,issues:[]}
+  },{frames,fps})
+  if(layout.issues.length)throw new Error(`Layout check failed: ${JSON.stringify(layout)}`)
+  console.log(`Layout check: ${layout.checkedFrames} frames, no overlapping content boxes`)
   // Check every camera sample before export; the persistent map must not jump
   // when captions, panels or layers change. Use projected world anchors.
   const motion = await page.evaluate(({frames,fps})=>{
@@ -72,17 +87,17 @@ try {
   if(motion.maxCameraStepPixels>5) throw new Error(`Camera discontinuity: ${JSON.stringify(motion)}`)
   console.log(`Motion check: maximum camera step ${motion.maxCameraStepPixels.toFixed(2)} pixels per frame`)
   if (!args.has('--video-only')) {
-    for (const t of [0,3.7,5.2,7.8,10.5,15.5,17.5,19.5,22.8,26.5,30.5,35.8,37.2,39.5]) {
+    for (const t of [0,2.5,4.8,7.5,10.8,14.5,16.8,20.5,23.8,27.5,30.5,33.5,35.8]) {
       await page.evaluate(time=>window.renderAt(time),t)
-      await page.screenshot({path:path.join(output,`v5-frame-${t.toFixed(1).replace('.','-')}.png`),type:'png'})
+      await page.screenshot({path:path.join(output,`v7-frame-${t.toFixed(1).replace('.','-')}.png`),type:'png'})
       console.log(`Preview frame: ${t}s`)
     }
   }
   if (!args.has('--stills')) {
-    const audio = await createSoundtrack(path.join(output,'soundtrack-v5.wav'))
-    const video = path.join(output,'rental-map-intro-40s-v5.mp4')
+    const audio = await createSoundtrack(path.join(output,'soundtrack-v7.wav'))
+    const video = path.join(output,'rental-map-intro-36s-v7.mp4')
     const logs=[]
-    encoder = spawn(ffmpeg,['-y','-hide_banner','-loglevel','warning','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','pipe:0','-i',audio,'-map','0:v:0','-map','1:a:0','-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-af',`atempo=${playbackRate},volume=8dB`,'-c:a','aac','-b:a','192k','-ar','48000','-t',String(duration),'-movflags','+faststart',video],{stdio:['pipe','ignore','pipe']})
+    encoder = spawn(ffmpeg,['-y','-hide_banner','-loglevel','warning','-f','image2pipe','-framerate',String(fps),'-vcodec','mjpeg','-i','pipe:0','-i',audio,'-map','0:v:0','-map','1:a:0','-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-af',`atempo=${playbackRate},loudnorm=I=-15:TP=-2.5:LRA=9`,'-c:a','aac','-b:a','192k','-ar','48000','-t',String(duration),'-movflags','+faststart',video],{stdio:['pipe','ignore','pipe']})
     const completed = new Promise((resolve,reject)=>{
       encoder.once('error',reject);encoder.once('exit',code=>code===0?resolve():reject(new Error(`FFmpeg exited ${code}: ${logs.join('').slice(-1800)}`)))
     })
@@ -99,7 +114,7 @@ try {
     }
     encoder.stdin.end();await completed
     if(errors.length) throw new Error(errors.join('\n'))
-    await writeFile(path.join(output,'render-info-v5.json'),JSON.stringify({title:'租房版图 · 位置附近，一眼找房',width,height,fps,duration,frames,playbackRate,motion,video:'rental-map-intro-40s-v5.mp4',audio:'Sparse short plucks and transition cues; no sustained pad, bass or drone; no voiceover',github:'https://github.com/waterha/rental_map',callToAction:'觉得好的点点star',projectCard:'persistent lower-left',visualStyle:'continuous map camera; no full-screen scene replacement',features:['region search and drilldown','nearby rentals','type filters','photo carousel and details','merged districts','metro layer','map-pin publication'],externalRequests:0,source:'HTML/CSS/JS deterministic animation + FFmpeg'},null,2))
+    await writeFile(path.join(output,'render-info-v7.json'),JSON.stringify({title:'租房版图 · 位置附近，一眼找房',width,height,fps,duration,frames,playbackRate,motion,video:'rental-map-intro-36s-v7.mp4',audio:'Original 120 BPM energetic drums, staccato chords and bright melody; no sustained drone; no voiceover',github:'https://github.com/waterha/rental_map',callToAction:'觉得好的点点 Star',layout,projectCard:'isolated full-screen GitHub opener, 0–4.5s',visualStyle:'separate narrative and map columns; sequential panel changes; isolated outro',features:['nearby rentals','rental details','merged districts','metro layer'],externalRequests:0,source:'HTML/CSS/JS deterministic animation + FFmpeg'},null,2))
     console.log(`Exported ${video}`)
   }
 } finally {

@@ -50,9 +50,6 @@ func main() {
 	if err != nil {
 		log.Fatal("账号服务初始化失败，请检查后端配置")
 	}
-	if err = atlas.Seed(ctx, store, maps); err != nil {
-		log.Fatal("初始化失败，请检查服务配置和资源文件")
-	}
 	addr := env("ADDR", "127.0.0.1:8080")
 	host, _, _ := net.SplitHostPort(addr)
 	publish := host == "127.0.0.1" || host == "localhost" || host == "::1"

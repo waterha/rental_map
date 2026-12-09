@@ -5,7 +5,6 @@ import path from 'node:path'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const mapDir = path.join(root, 'data', 'maps')
 await mkdir(mapDir, { recursive: true })
-await mkdir(path.join(root, 'data', 'images'), { recursive: true })
 const regions = new Map()
 async function download(code) {
   const destination = path.join(mapDir, `${code}.json`)
@@ -44,15 +43,4 @@ await Promise.all(Array.from({ length: 5 }, async () => {
   }
 }))
 await writeFile(path.join(root, 'data', 'regions.json'), JSON.stringify([...regions.values()]))
-const photos = ['photo-1600210492486-724fe5c67fb0', 'photo-1600607687920-4e2a09cf159d', 'photo-1600566753086-00f18fb6b3ea', 'photo-1600607687939-ce8a6c25118c', 'photo-1522708323590-d24dbb6b0267', 'photo-1502672260266-1c1ef2d93688', 'photo-1616486338812-3dadae4b4ace', 'photo-1600607688969-a5bfcd646154']
-await Promise.all(photos.map(async (id, i) => {
-  const file = path.join(root, 'data', 'images', `home-${i + 1}.jpg`)
-  try { await readFile(file); return } catch {}
-  try {
-    const response = await fetch(`https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=85`, { signal: AbortSignal.timeout(30000) })
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    await writeFile(file, Buffer.from(await response.arrayBuffer()))
-    console.log(`Photo ${i + 1} cached`)
-  } catch (error) { console.error(`Photo ${i + 1}: ${error.message}`) }
-}))
 console.log(`${regions.size} regions indexed; ${tasks.length + 1} maps requested.`)

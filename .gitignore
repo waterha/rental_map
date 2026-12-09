@@ -32,3 +32,5 @@ coverage/
 *.zip
 # Rendered introduction video and intermediate frames (source stays versioned).
 /media/intro/output/
+/media/beat-promo/output/
+/media/beat-promo/audio.wav

@@ -39,6 +39,7 @@ type RegionCount struct {
 
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
+	s.adminRoutes(mux)
 	if s.Auth != nil {
 		s.Auth.Routes(mux)
 	}

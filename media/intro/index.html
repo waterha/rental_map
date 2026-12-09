@@ -1,21 +1,112 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>租房版图 · 在同一张地图上找到好房</title><link rel="stylesheet" href="styles.css"></head>
-<body><main id="film">
-<div class="map-surface"><svg id="map" viewBox="0 0 1920 1080"><defs><radialGradient id="terrain"><stop stop-color="#123446"/><stop offset="1" stop-color="#071421"/></radialGradient><pattern id="park" width="15" height="15" patternTransform="rotate(32)" patternUnits="userSpaceOnUse"><path d="M0 0V15" stroke="#2b6551" stroke-width="2"/></pattern><clipPath id="map-clip"><rect x="590" y="0" width="1330" height="1080"/></clipPath></defs>
-<g clip-path="url(#map-clip)"><g id="camera"><path fill="url(#terrain)" d="M300 -400H2400V1500H300Z"/><path class="river" d="M1670 -300Q1460 40 1670 300T1650 650T1950 1300H2080Q1730 830 1770 650T1790 290T1810 -300Z"/><path class="park-land" d="M670 700Q980 620 1090 850L1000 1250H600Z"/><path fill="url(#park)" opacity=".45" d="M670 700Q980 620 1090 850L1000 1250H600Z"/><g id="buildings"></g><g id="roads"></g><path class="district-fill" d="M600 -200H1390L1420 300 1380 550 1450 800 1380 1300H600Z"/><path class="district-fill neighbor-area" id="neighbor-area" d="M1390 -200H2300V1300H1380L1450 800 1380 550 1420 300Z"/><path class="boundary" id="boundary" d="M1390 -200L1420 300 1380 550 1450 800 1380 1300"/><g class="district-labels"><text x="1080" y="270">西 湖 区</text><text x="1660" y="270">余 杭 区</text><text class="park-name" x="840" y="890">城市绿地</text></g><g id="metro-lines"></g><g id="nearby-rings"><circle cx="1280" cy="540" r="135"/><circle cx="1280" cy="540" r="270"/></g><g id="pins"></g><g id="target"><circle class="target-halo" cx="1280" cy="540" r="48"/><circle cx="1280" cy="540" r="23" fill="#09283a" stroke="#9cf0ff" stroke-width="2"/><path d="M1269 536H1291V551H1269ZM1275 536V530H1285V536M1269 542H1291" fill="none" stroke="#bcfaff" stroke-width="2"/><rect x="1190" y="580" width="180" height="39" rx="7" fill="#0c2f42" stroke="#477d90"/><text x="1280" y="605" text-anchor="middle" fill="#bcefff" font-size="16">想住的位置 / 示意</text></g><g id="published-pin"><circle cx="1200" cy="705" r="28" fill="#9bffbd" opacity=".15"/><circle cx="1200" cy="705" r="8" fill="#9bffbd" stroke="#edfff4" stroke-width="2"/><text x="1220" y="712" fill="#bfffd4" font-size="17">新发布的房源</text></g></g></g></svg></div>
-<div class="left-shade"></div><div class="edge-shade"></div>
-<header><span class="logo">◇</span><b>租房版图</b><span>RENTAL ATLAS</span></header>
-<div class="breadcrumb">中国 <i>/</i> 浙江省 <i>/</i> 杭州市 <i>/</i> <strong id="scope">西湖区</strong></div>
-<div class="map-tools"><div id="merge-tool">⊞ <span>合区</span></div><div id="metro-tool">▣ <span>地铁</span></div><div id="publish-tool">＋ <span>发布</span></div></div>
-<div id="captions"></div>
-<div class="search-box" id="search-box"><span>⌕</span><strong id="search-query"></strong><b>↵</b><div id="search-result">浙江省 / 杭州市 / 西湖区 <span>进入 →</span></div></div>
-<div class="type-filter" id="type-filter"><span>全部</span><span>整租</span><span>转租</span><span>合租</span></div>
-<div class="action-note" id="action-note"></div>
-<div class="context-card" id="context-card"><div class="context-title" id="context-title"></div><svg viewBox="0 0 1100 870" id="context-svg"><g id="country-context"></g><g id="province-context"></g><g id="city-context"></g></svg><div class="context-status" id="context-status"></div></div>
-<div class="listing-card" id="listing-card"><div class="room-window"><div class="room-slides" id="room-slides"><svg viewBox="0 0 400 190"><rect width="400" height="190" fill="#204357"/><path d="M0 142L400 114V190H0Z" fill="#173241"/><rect x="254" y="19" width="108" height="99" fill="#6caabe"/><path d="M254 68H362M308 19V118" stroke="#25495c" stroke-width="5"/><rect x="35" y="91" width="145" height="60" rx="12" fill="#7c9ca9"/><rect x="49" y="110" width="117" height="31" rx="5" fill="#5d7e90"/><path d="M45 151V163M169 151V163" stroke="#162d39" stroke-width="6"/><ellipse cx="236" cy="151" rx="32" ry="11" fill="#96aab0"/><path d="M236 151V175" stroke="#64828e" stroke-width="5"/><path d="M213 70V136M214 97L199 80M214 89L228 72" stroke="#619e8a" stroke-width="5"/></svg><svg viewBox="0 0 400 190"><rect width="400" height="190" fill="#33516a"/><path d="M0 135L400 115V190H0Z" fill="#213747"/><rect x="30" y="20" width="98" height="94" fill="#9dbec5"/><path d="M79 20V114" stroke="#36576b" stroke-width="5"/><rect x="180" y="78" width="178" height="78" rx="9" fill="#6d879e"/><rect x="180" y="105" width="178" height="47" rx="8" fill="#b1bdc5"/><rect x="192" y="85" width="61" height="29" rx="7" fill="#d1d9dc"/><rect x="270" y="85" width="61" height="29" rx="7" fill="#d1d9dc"/><path d="M192 156V167M345 156V167" stroke="#192c3b" stroke-width="6"/></svg></div><div class="photo-dots"><i id="photo-dot-a"></i><i id="photo-dot-b"></i></div></div><div class="listing-body"><small>整租 · 房东直租</small><h3>西湖区阳光一居</h3><p>1 室 1 厅 1 卫 · 42 m² · 住宅</p><strong>¥ 2,600 <small>/ 月</small></strong><div class="card-divider"></div><p>照片 · 户型 · 租金 · 联系方式</p><span>示意房源</span></div></div>
-<div class="publish-card" id="publish-card"><small>位置已确认</small><h3>让好房亮在地图上</h3><div class="upload-tiles"><span>照片 1</span><span>照片 2</span><span>＋</span></div><p>1–5 张照片，左右滑动展示</p><div class="field-grid"><span>出租类型 / 户型</span><span>价格 / 联系方式</span></div><b id="publish-submit">发布房源 →</b></div>
-<div class="pin-callout" id="pin-callout">点击光点，查看这套房</div>
-<div class="legend"><span><i class="red"></i>转租</span><span><i class="purple"></i>整租</span><span><i class="yellow"></i>合租</span></div>
-<div class="repository"><a href="https://github.com/waterha/rental_map" target="_blank" rel="noopener noreferrer">github.com/waterha/rental_map <span>↗</span></a><p><span>★</span> 觉得好的点点star</p></div>
-<div class="journey" id="journey"></div><footer><span>功能动画示意 · 房源、街道、地铁与位置关系均为示意</span><span id="clock">00:00 / 00:40</span></footer><div class="progress"><i id="progress"></i></div><div id="cursor"><svg viewBox="0 0 26 33"><path d="M3 2L23 20L14 21L10 31Z" fill="#e6fbff" stroke="#092235" stroke-width="2"/></svg><i id="cursor-ring"></i></div>
-</main><div id="playback"><button id="toggle">暂停 / 播放</button><input id="seek" type="range" min="0" max="40" value="0" step=".01" aria-label="预览时间"><span>40 秒 · 1920 × 1080</span></div><script src="map-data.js"></script><script src="animation.js"></script></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>租房版图 · 36 秒项目介绍</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="film">
+  <section id="intro" class="cover" aria-label="独立 GitHub 片头">
+    <div class="cover-content">
+      <p class="cover-kicker" data-safe="intro-kicker">OPEN SOURCE PROJECT</p>
+      <h1 data-safe="intro-title">租房版图<span>Rental Atlas</span></h1>
+      <a class="repo-address" data-safe="intro-url" href="https://github.com/waterha/rental_map">https://github.com/waterha/rental_map</a>
+      <p class="star-cta" data-safe="intro-star"><span>★</span> 觉得好的点点 Star</p>
+    </div>
+  </section>
+
+  <section id="demo" aria-label="功能演示">
+    <header class="brand-row">
+      <div class="brand" data-safe="brand"><span class="brand-mark">⌖</span> 租房版图 <small>RENTAL ATLAS</small></div>
+      <div class="chapter-counter" data-safe="chapter-counter"><span id="chapter-number">01</span><i>/</i>03</div>
+    </header>
+    <section class="narrative" id="narrative">
+      <div class="eyebrow" id="eyebrow" data-safe="eyebrow"></div>
+      <h2 id="headline" data-safe="headline"></h2>
+      <p id="description" data-safe="description"></p>
+      <div class="detail-slot" id="detail-slot">
+        <article id="nearby-note" class="slot-panel" data-safe="nearby-note">
+          <div class="note-icon">⌖</div><h3>先看位置，再挑房子。</h3>
+          <p>拖动、缩放地图<br>周边房源，直观比较</p>
+        </article>
+        <article id="listing-detail" class="slot-panel listing-detail" data-safe="listing-detail">
+          <div class="listing-top"><span>已选房源</span><small>示意数据</small></div>
+          <div class="listing-main">
+            <svg class="room-art" viewBox="0 0 180 148" aria-label="房间示意">
+              <rect width="180" height="148" fill="#274256"/><path d="M0 108L180 90V148H0Z" fill="#172e3d"/>
+              <rect x="107" y="15" width="53" height="64" rx="2" fill="#9ed2dd"/><path d="M133 15V79M107 47H160" stroke="#355669" stroke-width="4"/>
+              <rect x="17" y="71" width="79" height="41" rx="7" fill="#9aacbb"/><rect x="24" y="82" width="65" height="24" rx="5" fill="#6d879d"/>
+              <path d="M24 112V122M88 112V119" stroke="#9eafbb" stroke-width="4"/>
+              <ellipse cx="128" cy="119" rx="23" ry="6" fill="#7898aa"/><path d="M128 119V138" stroke="#7898aa" stroke-width="4"/>
+            </svg>
+            <div class="listing-info"><h3>阳光一居</h3><p>整租 · 42 m²</p><strong>¥ 2,600<small>/ 月</small></strong></div>
+          </div>
+          <p class="listing-foot">照片、户型、租金和联系方式</p>
+        </article>
+        <article id="merge-control" class="slot-panel merge-control" data-safe="merge-control">
+          <div class="control-title">选择一起查看的区县</div>
+          <div class="district-options"><span id="select-west">✓ 西湖区</span><span id="select-north">＋ 余杭区</span></div>
+          <div class="merge-bottom"><small id="selection-count">已选 1 个区县</small><b id="merge-confirm">一起看房 →</b></div>
+          <p>支持同一城市内的多个区县</p>
+        </article>
+        <article id="metro-control" class="slot-panel metro-control" data-safe="metro-control">
+          <div class="metro-switch-row"><strong>地铁图层</strong><span id="metro-switch"><i></i></span></div>
+          <div class="metro-key"><span><i class="line-pink"></i>线路 A</span><span><i class="line-green"></i>线路 B</span></div>
+          <p>站点连线示意<br>结合房源位置，比较出行选择</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="map-panel" aria-label="独立地图演示区域">
+      <div class="panel-bar"><div id="map-title" data-safe="map-title">杭州 · 西湖区</div><span id="map-state" data-safe="map-state">附近房源</span></div>
+      <div class="map-stage">
+        <svg id="street-map" viewBox="0 0 1192 560" aria-label="街区地图示意">
+          <defs>
+            <radialGradient id="map-ground"><stop stop-color="#133342"/><stop offset="1" stop-color="#0c202e"/></radialGradient>
+            <clipPath id="street-clip"><rect width="1192" height="560"/></clipPath>
+          </defs>
+          <g clip-path="url(#street-clip)">
+            <rect width="1192" height="560" fill="url(#map-ground)"/>
+            <g id="world">
+              <path fill="#123a34" d="M-80 368Q110 310 220 407L299 650H-80Z"/>
+              <path fill="#164455" stroke="#2c6272" stroke-width="2" d="M985 -90Q891 61 970 216T1021 410T1130 660H1240Q1090 425 1128 340T1075 104T1100 -90Z"/>
+              <g id="buildings"></g><g id="roads"></g>
+              <path id="west-tint" d="M-80 -80H679L662 180 688 360 667 640H-80Z" fill="#63dbf0" opacity=".025"/>
+              <path id="neighbor-tint" d="M679 -80H1290V640H667L688 360 662 180Z" fill="#76f0ca" opacity=".015"/>
+              <path id="district-edge" d="M679 -80L662 180 688 360 667 640" stroke="#4c8a9e" stroke-dasharray="7 10" stroke-width="2" fill="none"/>
+              <g class="area-labels"><text x="158" y="57" data-map-safe="west-name">西湖区</text><text x="876" y="57" data-map-safe="north-name">余杭区</text></g>
+              <g id="metro-network"></g>
+              <g id="rental-pins"></g>
+              <g id="target-pin">
+                <circle cx="534" cy="294" r="56" fill="#6de5ff" opacity=".055"/>
+                <circle cx="534" cy="294" r="32" fill="#112e3e" stroke="#8ef0ff" stroke-width="2"/>
+                <path d="M522 291H546V306H522ZM528 291V284H540V291M522 297H546" fill="none" stroke="#b2f2ff" stroke-width="2"/>
+                <text x="534" y="355" text-anchor="middle" class="target-label" data-map-safe="target-name">想住的位置</text>
+              </g>
+              <circle id="selected-ring" cx="388" cy="226" r="19" fill="none" stroke="#e1c8ff" stroke-width="2"/>
+            </g>
+          </g>
+        </svg>
+        <svg id="district-map" viewBox="0 0 1192 560" aria-label="杭州真实行政区轮廓"><g id="district-shapes"></g></svg>
+      </div>
+      <div class="panel-bottom">
+        <div id="map-caption" data-safe="map-caption">光点就是房源</div>
+        <div class="rental-legend" data-safe="rental-legend"><span><i class="purple"></i>整租</span><span><i class="red"></i>转租</span><span><i class="yellow"></i>合租</span></div>
+      </div>
+    </section>
+    <footer class="demo-footer"><span data-safe="disclaimer">功能动画示意 · 房源、街道与地铁连线均为示意</span><div class="steps" data-safe="steps"><span>01 附近房源</span><i></i><span>02 合区找房</span><i></i><span>03 地铁展示</span></div></footer>
+  </section>
+
+  <section id="outro" class="cover" aria-label="结尾">
+    <div class="outro-content">
+      <p class="cover-kicker" data-safe="outro-kicker">RENTAL ATLAS / 租房版图</p>
+      <h2 data-safe="outro-title">想住哪里，<em>附近好房看得见。</em></h2>
+      <div class="feature-row" data-safe="outro-features"><span>附近房源</span><i>·</i><span>合区找房</span><i>·</i><span>地铁展示</span></div>
+      <a data-safe="outro-url" class="outro-url" href="https://github.com/waterha/rental_map">github.com/waterha/rental_map</a>
+      <p class="star-cta" data-safe="outro-star"><span>★</span> 觉得好的点点 Star</p>
+    </div>
+  </section>
+</main>
+<div id="playback"><button id="toggle">播放 / 暂停</button><input id="seek" type="range" min="0" max="36" step=".01" value="0" aria-label="预览时间"><span id="time-readout">00:00 / 00:36</span></div>
+<script src="map-data.js"></script><script src="animation.js"></script>
+</body></html>

@@ -2,6 +2,12 @@
 
 科技黑与荧光蓝风格的全屏地图找房应用。首页只有中国地图和省级名称；逐级点击，最终在区县的高德街道地图上看到房源光点。
 
+## 线上访问
+
+生产入口：<https://rentalmap.top>。已使用宝塔 Nginx、systemd 与 PostgreSQL 部署，启用可信 HTTPS 证书和自动续期。运维位置与命令见 [生产部署记录](docs/production-deployment.md)。当前房源与账号从空数据开始。
+
+网站首页底部展示备案编号 `桂ICP备2026030985号` 并链接至 [工信部备案系统](http://beian.miit.gov.cn/)。如备案信息变更，需同步修改 `src/App.tsx` 与管理后台页脚后重新构建部署。
+
 ## 邮箱账号
 
 左上角账号入口支持邮箱注册、密码登录与退出。允许 QQ、163、126、Gmail、Outlook、Hotmail、iCloud 的精确邮箱域名，后端校验邮箱格式与白名单；注册必须验证邮箱收到的验证码。验证码 2 分钟内有效、使用一次即失效，支持重发冷却、错误次数与请求限流。
@@ -32,10 +38,9 @@ QQ SMTP 配置使用后端专用 `.env.server.local`，自动加载，绝不使�
 | 全国 / 省 / 市 | D3 Geo + SVG，DataV.GeoAtlas 行政边界；全国使用两档简化 TopoJSON 与共享省界 |
 | 区县 | 高德 Web JS API 2.0，深蓝底图、区县遮罩、道路 / 建筑 / 地名、房源标记 |
 | 后端 | Go 1.26.11+，标准库 net/http、database/sql |
-| 数据库 | 本地 SQLite；正式部署使用 PostgreSQL 17 / pgx 及独立受限账号 |
-| 测试 | Go testing、Playwright / Microsoft Edge |
+| 数据库 | 本地 SQLite；正式部署使用 PostgreSQL / pgx 及独立受限账号（当前服务器为 PostgreSQL 18） |
 
-内置 18 城市共 216 条示例房源。示例位置和室内展示图片不代表真实出租信息；详情内明确标识。示例坐标若因行政中心偏移超出区县边界，仅将其示意光点移至该区县内部，真实房源坐标不会自动移动。没有接入真实房源来源。
+上线版本不再内置示例房源、示例图片或测试用例，启动时只初始化数据库结构，不自动写入房源。新生产数据库从空业务数据开始，房源由登录用户发布；尚未接入其他真实房源来源。历史数据中的 `is_demo` 字段保留兼容性，不能据此认定未标记的账号或房源都是测试数据。
 
 此前的侧栏、搜索和收藏界面已从当前页面移除，发布入口位于左上角「+」。原 Go 数据库与 API 保留，现有记录不会因为界面调整而删除。
 
@@ -47,7 +52,7 @@ QQ SMTP 配置使用后端专用 `.env.server.local`，自动加载，绝不使�
 ./scripts/start.ps1
 ```
 
-打开 http://127.0.0.1:8080 。默认使用 `data/rental.db`，首次启动建表并写入示例。前端已经构建且不改地图配置时，可运行 `./scripts/start.ps1 -SkipBuild`。
+打开 http://127.0.0.1:8080 。默认使用 `data/rental.db`，首次启动仅建表，不写入示例数据。前端已经构建且不改地图配置时，可运行 `./scripts/start.ps1 -SkipBuild`。
 
 分开开发：
 
@@ -97,26 +102,24 @@ Compose 使用 BuildKit 的构建 secret 读取 `.env.local`，构建过程中�
 
 Go 通过进程环境读取 `ADDR`（默认 `127.0.0.1:8080`）、`DATA_DIR`（默认 `data`）、`STATIC_DIR`（默认 `dist`）、`DATABASE_URL`、`ALLOW_PUBLISH`；启动时额外读取 `.env.server.local`，不会读取 `.env`。左上角「+」提供发布入口；浏览房源无需登录，发布必须登录。对外部署需设置 `ALLOW_PUBLISH=true`。
 
-## 验证
+## 上线检查
 
 ```powershell
-go test ./...
+go build ./...
 go vet ./...
 npm run build
-npm run test:e2e:isolated
+npm run security:check -- --working-tree
 ```
 
-隔离端到端测试自动使用 8081 端口和独立 SQLite 目录，完成后停止测试服务，不影响体验数据。需要 Microsoft Edge；高德实景用例使用真实 SDK 和网络，而非绘制假的道路。覆盖全屏首页、逐级下钻、房源只在区县请求、路径与历史恢复、滚轮与拖动、高德光点与详情、手机尺寸以及地图失败恢复。
+测试用例、Playwright 依赖和测试脚本已按上线清理要求移除。以上检查只验证编译、静态问题和敏感信息规则，不等同于业务回归测试。正式部署仍需人工验证 HTTPS、地图下钻、注册收信、登录、发布上传与重启持久化。
 
-全国地图的卡顿原因、优化前后实测及性能复测方法见 [地图性能说明](docs/map-performance.md)。
-
-全国地图的轻量数据已包含在源码中。更新原始全国边界后执行 `npm run maps:build` 重新生成，再运行 `npm run test:maps` 检查省份、岛屿、边界误差和体积预算。
+全国地图优化的历史记录见 [地图性能说明](docs/map-performance.md)，其中测试脚本和性能命令属于历史版本，不再可执行。全国地图的轻量数据已包含在源码中，更新原始全国边界后执行 `npm run maps:build` 重新生成。
 
 ## 数据来源与后续范围
 
-行政边界：[DataV.GeoAtlas](https://datav.aliyun.com/portal/school/atlas/area_selector)。常用城市边界已缓存，未缓存区域按需请求。部分地区暂无子级边界，不虚构下级行政区。区县街道底图：[高德地图 Web JS API](https://lbs.amap.com/api/javascript-api-v2/summary)。室内展示图片：[Unsplash](https://unsplash.com)。
+行政边界：[DataV.GeoAtlas](https://datav.aliyun.com/portal/school/atlas/area_selector)。常用城市边界已缓存，未缓存区域按需请求。部分地区暂无子级边界，不虚构下级行政区。区县街道底图：[高德地图 Web JS API](https://lbs.amap.com/api/javascript-api-v2/summary)。已移除历史示例图片，线上房源图片由用户上传。
 
-当前为本地体验版本，已实现邮箱验证账号。已支持登录发布与图片上传；发布审核、房源真实性和地址核验尚未接入。正式公开地图和数据前需确认相应授权与适用要求。初版选型记录和本次地图改版说明见 [调研文档](docs/research.md)。
+当前已部署公网版本，已实现邮箱验证账号。已支持登录发布与图片上传；发布审核、房源真实性和地址核验尚未接入。正式公开地图和数据前需确认相应授权与适用要求。初版选型记录和本次地图改版说明见 [调研文档](docs/research.md)。
 
 
 ## 用户发布房源
@@ -130,4 +133,4 @@ npm run test:e2e:isolated
 
 ## 公开部署的安全配置
 
-已加入应用层限流、并发准入、上传存储上限、受信代理校验和生产 HTTPS 域名校验。**宝塔 / Nginx 部署步骤、参数与实际防护边界见 [安全部署说明](docs/security.md)。**生产数据库必须使用独立的非管理员 PostgreSQL 账号；原 Compose 若已初始化超级用户 `atlas`，必须先迁移账号，不要删除旧数据卷。`PUBLIC_ORIGIN` 必须填写真实 HTTPS 域名。高德真实地图已在内容安全策略下验证。
+已加入应用层限流、并发准入、上传存储上限、受信代理校验和生产 HTTPS 域名校验。**宝塔 / Nginx 部署步骤、参数与实际防护边界见 [安全部署说明](docs/security.md)。**生产数据库必须使用独立的非管理员 PostgreSQL 账号；原 Compose 若已初始化超级用户 `atlas`，必须先迁移账号，不要删除旧数据卷。`PUBLIC_ORIGIN` 必须填写与证书匹配的真实 HTTPS 来源地址（域名或 IP）。高德真实地图已在内容安全策略下验证。

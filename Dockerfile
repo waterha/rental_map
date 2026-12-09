@@ -22,7 +22,6 @@ COPY --from=backend /rental-atlas ./rental-atlas
 COPY --from=frontend /app/dist ./dist
 COPY data/regions.json ./data/regions.json
 COPY data/maps ./data/maps
-COPY data/images ./data/images
 COPY data/metro ./data/metro
 RUN mkdir -p /app/runtime /app/data/runtime && chown -R atlas:atlas /app
 USER atlas

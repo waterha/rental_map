@@ -39,7 +39,7 @@ func escapeLike(value string) string {
 // Filtering and aggregation stay in SQL. Only nine details and 150 coordinates
 // enter Go memory, even if the database contains millions of public listings.
 func (s *Store) Search(ctx context.Context, q url.Values, owner string, minPrice, maxPrice, rooms, page int, order string) (SearchResults, error) {
-	result := SearchResults{Items: []Listing{}, Page: page, PageSize: 9, Types: map[string]int{"整租": 0, "转租": 0, "合租": 0}, Regions: []RegionCount{}, Cities: []RegionCount{}, Markers: []searchMarker{}, Demo: true}
+	result := SearchResults{Items: []Listing{}, Page: page, PageSize: 9, Types: map[string]int{"整租": 0, "转租": 0, "合租": 0}, Regions: []RegionCount{}, Cities: []RegionCount{}, Markers: []searchMarker{}, Demo: false}
 	switch order {
 	case "l.created_at DESC,l.id ASC", "l.price ASC,l.id ASC", "l.price DESC,l.id ASC", "l.area DESC,l.id ASC":
 	default:

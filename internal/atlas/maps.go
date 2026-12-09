@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -74,6 +75,10 @@ func (m *Maps) Get(code string) (Region, bool) {
 	r, ok := m.regions[code]
 	return r, ok
 }
+func containsFold(value, query string) bool {
+	return strings.Contains(strings.ToLower(value), strings.ToLower(query))
+}
+
 func (m *Maps) List(query string) []Region {
 	m.mu.RLock()
 	defer m.mu.RUnlock()

@@ -143,5 +143,6 @@ export default function App() {
     {ready && region.code !== national.code && <nav className="map-breadcrumbs" aria-label="当前行政区路径">{trail.map((item, index) => <span key={item.code}>{index > 0 && <i aria-hidden="true">/</i>}{index === trail.length - 1 ? <strong aria-current="location">{item.code === national.code ? '中国' : item.name}</strong> : <button onClick={() => navigate(item)}>{item.code === national.code ? '中国' : item.name}</button>}</span>)}</nav>}
     {(!ready || loading) && !error && !mapError && <div className="map-loading" role="status"><LoaderCircle size={20} className="spin" /><span>正在展开地图</span></div>}
     {(error || mapError || districtError || mergeError) && <div className="map-notice" role="alert"><p>{error || mapError || districtError || mergeError}</p><button onClick={() => { if (mergeError) editMerge(); else { retry(); setReload(value => value + 1) } }}><RotateCcw size={14} />{mergeError ? '重新选区' : '重新加载'}</button></div>}
+    <footer className="site-filing" aria-label="网站备案信息"><a href="http://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">桂ICP备2026030985号</a></footer>
   </main>
 }
