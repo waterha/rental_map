@@ -52,6 +52,17 @@ systemctl restart rental-atlas
 
 后续发布只替换程序与构建资源，不覆盖 `data/runtime`、数据库、环境文件或证书。更新程序前备份数据库与上传文件；服务器数据库不是本地开发数据库。当前未配置异地自动备份，正式运营前应补充备份和恢复演练。
 
+## Nginx 自愈与 2026-12-10 故障
+
+2026-12-10 06:32，`unattended-upgrades` 升级 glibc 后，`needrestart` 重启了依赖 libc 的全部服务。宝塔 `/etc/init.d/nginx` 的 `stop` 只发送退出信号而不等待主进程结束，紧接着的 `start` 发现旧 PID 仍在，报 `nginx (pid ...) already running` 并失败，Nginx 因此停机约 29 小时（`rental-atlas` 是 Go 静态二进制，未被重启，应用本身一直正常）。任何 `systemctl restart nginx` 或面板重启都可能复现该竞态。
+
+已做两处修改（备份在 `/root/init.d-nginx.orig-*`）：
+
+- `stop` 现在最多等待 10 秒，超时用 TERM/KILL 收尾并清理 PID 文件；`start` 启动前删除残留 PID 文件。修改后 `systemctl restart nginx` 已实测可正常往返。
+- 新增 `rental-nginx-guard.timer`，每分钟检查 80/443 是否在监听，缺失时先 `nginx -t` 再 `systemctl start nginx`，必要时直接拉起二进制；日志用 `journalctl -t rental-nginx-guard` 查看。计划内停机前先 `touch /etc/rental-atlas/nginx-guard.disabled`，结束后删除该文件。
+
+宝塔面板升级可能覆盖 `/etc/init.d/nginx`，升级后检查脚本内是否仍有 `# rental-guard` 标记；即使被覆盖，守护定时器也会在约一分钟内恢复站点。
+
 ## 本次核验结果
 
 - 公网域名 HTTPS 首页、JS/CSS 静态资源、健康检查、房源接口与 `/adminer` 外壳均返回 200，健康状态为 `ok`。
